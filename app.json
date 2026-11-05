@@ -1,25 +1,50 @@
 {
   "expo": {
-    "name": "meu-financeiro",
+    "name": "Meu Financeiro",
     "slug": "meu-financeiro",
-    "version": "1.0.0",
+    "version": "0.5.1",
+    "runtimeVersion": { "policy": "fingerprint" },
+    "updates": {
+      "url": "https://u.expo.dev/b580dae1-2689-4175-b9f0-2de3ae26ca15",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/meu-financeiro-icon.png",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0B1220",
+        "foregroundImage": "./assets/meu-financeiro-icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "br.com.eliabe.meufinanceiro",
+      "versionCode": 6
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/meu-financeiro-icon.png"
+    },
+    "scheme": "meu-financeiro",
+    "plugins": [
+      "expo-router",
+      "expo-system-ui",
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-sharing"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b580dae1-2689-4175-b9f0-2de3ae26ca15"
+      }
+    },
+    "owner": "eli4be"
   }
 }

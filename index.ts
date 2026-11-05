@@ -1,3 +1,8 @@
+/**
+ * Inicialização do template original, mantida como referência.
+ * O aplicativo atual inicia por expo-router/entry, conforme package.json.
+ */
+
 import { registerRootComponent } from 'expo';
 
 import App from './App';

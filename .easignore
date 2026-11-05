@@ -1,0 +1,14 @@
+node_modules/
+.git/
+.expo/
+dist/
+android-bundle-check/
+*.log
+*.test.mjs
+*.db
+*.db-wal
+*.db-shm
+*.xlsx
+backups/
+.env*
+README.md

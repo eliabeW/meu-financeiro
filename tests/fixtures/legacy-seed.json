@@ -1,0 +1,68 @@
+[
+  {
+    "id": "1",
+    "description": "Curso de Inglês",
+    "account": "Visa Teste",
+    "amountCents": 10000,
+    "kind": "installment",
+    "paidInstallments": 3,
+    "totalInstallments": 7,
+    "paidNovember": true,
+    "amountKnown": true
+  },
+  {
+    "id": "2",
+    "description": "Assinatura de Vídeo",
+    "account": "Visa Teste",
+    "amountCents": 2000,
+    "kind": "recurring",
+    "paidInstallments": 0,
+    "totalInstallments": 0,
+    "paidNovember": true,
+    "amountKnown": true
+  },
+  {
+    "id": "3",
+    "description": "Notebook",
+    "account": "Visa Teste",
+    "amountCents": 30000,
+    "kind": "installment",
+    "paidInstallments": 9,
+    "totalInstallments": 12,
+    "paidNovember": false,
+    "amountKnown": true
+  },
+  {
+    "id": "4",
+    "description": "Academia",
+    "account": "Master Teste",
+    "amountCents": 5000,
+    "kind": "installment",
+    "paidInstallments": 10,
+    "totalInstallments": 12,
+    "paidNovember": true,
+    "amountKnown": true
+  },
+  {
+    "id": "5",
+    "description": "Internet",
+    "account": "Boleto Teste",
+    "amountCents": 4000,
+    "kind": "recurring",
+    "paidInstallments": 0,
+    "totalInstallments": 0,
+    "paidNovember": false,
+    "amountKnown": true
+  },
+  {
+    "id": "13",
+    "description": "Energia",
+    "account": "Boleto Teste",
+    "amountCents": 0,
+    "kind": "monthly",
+    "paidInstallments": 0,
+    "totalInstallments": 0,
+    "paidNovember": false,
+    "amountKnown": false
+  }
+]
