@@ -5,7 +5,7 @@
 
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
-import { Bell, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, CircleDot, Clock3, CreditCard, Ellipsis, Eye, EyeOff, House, Moon, Repeat2, Smartphone, Sun, WalletCards, type LucideIcon } from 'lucide-react-native';
+import { Bell, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, CircleDot, Clock3, CreditCard, Ellipsis, Eye, EyeOff, House, List, Moon, Repeat2, Smartphone, Sun, WalletCards, type LucideIcon } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useFinance } from '../core/store';
 import { type Commitment, amountFor, dueDate, installmentNumber, kindLabel, money, monthLabel, paidCount, paymentStatus, rateFor, shiftMonth, todayISO, validMonth } from '../core/model';
@@ -64,7 +64,7 @@ const iconSet = {
   'time-outline': Clock3, 'notifications-outline': Bell, 'card-outline': CreditCard, 'repeat-outline': Repeat2,
   'chevron-back': ChevronLeft, 'chevron-forward': ChevronRight, 'sunny-outline': Sun, 'moon-outline': Moon,
   'phone-portrait-outline': Smartphone, 'radio-button-on': CircleDot, 'radio-button-off': Circle,
-  'home-outline': House, 'ellipsis-horizontal': Ellipsis, 'eye-outline': Eye, 'eye-off-outline': EyeOff,
+  'home-outline': House, 'ellipsis-horizontal': Ellipsis, 'eye-outline': Eye, 'eye-off-outline': EyeOff, 'list-outline': List,
 } satisfies Record<string, LucideIcon>;
 
 // Resolve o nome semântico para um ícone Lucide e aplica tamanho e cor do tema.

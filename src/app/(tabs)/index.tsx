@@ -1,50 +1,70 @@
 /**
- * Resumo do mês selecionado: totais, vencimentos próximos e pagamentos pendentes.
+ * Início do mês selecionado: sobra prevista, entradas, gastos, lembretes e próximas contas.
  */
 
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useFinance } from '../../core/store';
-import { dueDate, isScheduled, paymentStatus, todayISO, totals } from '../../core/model';
-import { Button, Card, CommitmentRow, Heading, Icon, MonthPicker, Page, Txt, styles, useMoney } from '../../components/ui';
-import { statusColors } from '../../theme/theme';
+import { dueDate, isScheduled, paymentStatus, todayISO } from '../../core/model';
+import { financialSummary, monthlyLedger } from '../../core/ledger';
+import { Button, Card, Heading, Icon, MonthPicker, Page, Txt, styles, useMoney } from '../../components/ui';
+import { InlineNotice, MovementRow, TextAction } from '../../components/ledger-ui';
 
-// Deriva indicadores do mês e apresenta lembretes e a lista de pendências.
+// Deriva sobra prevista, lembretes de vencimento e próximas contas do mês selecionado.
 export default function Overview() {
-  const { items, month, colors, name, hidden, toggleHidden } = useFinance();
-  // O mesmo formatador oculta totais e linhas quando a privacidade está ativa.
+  const { items, entries, month, colors, name, hidden, toggleHidden } = useFinance();
   const formatMoney = useMoney();
-  // Deriva os dados da competência selecionada, sem carregar cobranças encerradas ou futuras.
-  const active = items.filter(i => isScheduled(i, month));
-  const sums = totals(items, month);
-  // Ordena pelo vencimento; a sentinela 9999 deixa datas desconhecidas no fim.
-  const pending = active.filter(i => !i.payments[month]).sort((a, b) => (dueDate(a, month) ?? '9999').localeCompare(dueDate(b, month) ?? '9999'));
-  const overdue = pending.filter(i => paymentStatus(i, month) === 'Atrasado');
+  const summary = financialSummary(items, entries, month);
+  const upcoming = monthlyLedger(items, entries, month)
+    .filter(row => row.type === 'expense' && !row.confirmed)
+    .sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999'));
+  const pendingCommitments = items.filter(i => isScheduled(i, month) && !i.payments[month]);
+  const overdue = pendingCommitments.filter(i => paymentStatus(i, month) === 'Atrasado');
   const today = todayISO();
-  // Lembretes consideram hoje até os próximos sete dias, apenas entre as pendências deste mês.
-  const soon = pending.filter(i => { const due = dueDate(i, month); if (!due || due < today) return false; return (Date.parse(due) - Date.parse(today)) / 86400000 <= 7; });
-  // Montagem visual: cabeçalho, totais, alertas, projeção e lista de pagamentos pendentes.
+  const soon = pendingCommitments.filter(i => {
+    const due = dueDate(i, month);
+    if (!due || due < today) return false;
+    return (Date.parse(due) - Date.parse(today)) / 86400000 <= 7;
+  });
+
   return <Page>
     <View style={[styles.row, { marginTop: 24 }]}><Icon name="wallet-outline" /><Txt style={{ fontSize: 18, fontWeight: '800' }}>Meu Financeiro</Txt></View>
-    <Heading title={name ? `Olá, ${name}` : 'Olá'} subtitle="Seu mês, sob controle." /><MonthPicker />
-    <Card><View style={styles.between}>
-      <View style={styles.row}><Icon name="calendar-outline" /><Txt muted>Previsto no mês</Txt></View>
-      <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'} accessibilityState={{ selected: hidden }} onPress={toggleHidden} style={{ padding: 6 }}>
-        <Icon name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
-      </Pressable>
-    </View><Txt style={styles.amount}>{formatMoney(sums.total)}</Txt>
+    <Heading title={name ? `Olá, ${name}` : 'Olá'} subtitle="Seu mês, sob controle." />
+    <MonthPicker />
+    <Card>
+      <View style={styles.between}>
+        <View style={styles.row}><Icon name="calendar-outline" /><Txt muted>Sobra prevista no mês</Txt></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Mostrar valores' : 'Ocultar valores'} accessibilityState={{ selected: hidden }}
+          onPress={toggleHidden} style={{ padding: 6 }}>
+          <Icon name={hidden ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+        </Pressable>
+      </View>
+      <Txt style={[styles.amount, { color: summary.remaining < 0 && !hidden ? colors.danger : colors.text }]}>{formatMoney(summary.remaining)}</Txt>
+      <Txt muted style={{ fontSize: 12 }}>Entradas previstas menos gastos previstos</Txt>
       <View style={{ height: 1, backgroundColor: colors.border }} />
-      <View style={[styles.between, { flexWrap: 'wrap' }]}><View style={{ gap: 8 }}><View style={styles.row}><Icon name="checkmark-circle-outline" color={statusColors.Pago} size={18} /><Txt muted>Pago</Txt></View><Txt style={styles.value}>{formatMoney(sums.paid)}</Txt></View>
-        <View style={{ gap: 8 }}><View style={styles.row}><Icon name="time-outline" color={statusColors['Falta pagar']} size={18} /><Txt muted>Pendente</Txt></View><Txt style={styles.value}>{formatMoney(sums.pending)}</Txt></View></View>
+      <View style={[styles.between, { flexWrap: 'wrap' }]}>
+        <View style={{ gap: 6 }}><Txt muted>Entradas</Txt><Txt style={styles.value}>{formatMoney(summary.income)}</Txt></View>
+        <View style={{ gap: 6 }}><Txt muted>Gastos</Txt><Txt style={styles.value}>{formatMoney(summary.expenses)}</Txt></View>
+      </View>
     </Card>
-    {sums.unknown > 0 && <Card><Txt>{sums.unknown} compromisso(s) sem valor informado. O total pode aumentar; edite o compromisso para informar.</Txt></Card>}
-    {(overdue.length > 0 || soon.length > 0) && <Card><View style={styles.row}><Icon name="notifications-outline" /><Txt style={styles.section}>Lembretes do mês</Txt></View>
+    {summary.income === 0 && <InlineNotice>Adicione suas entradas do mês para acompanhar a sobra prevista.</InlineNotice>}
+    {summary.unknown > 0 && <InlineNotice>{summary.unknown} compromisso(s) com valor a informar. A sobra prevista pode diminuir quando os valores forem preenchidos.</InlineNotice>}
+    {(overdue.length > 0 || soon.length > 0) && <Card>
+      <View style={styles.row}><Icon name="notifications-outline" /><Txt style={styles.section}>Lembretes do mês</Txt></View>
       {overdue.length > 0 && <Txt>{overdue.length} pagamento(s) com vencimento passado.</Txt>}
       {soon.map(i => <Txt key={i.id}>{i.description}: vence em {dueDate(i, month)?.slice(8)}/{month.slice(5)}.</Txt>)}
     </Card>}
-    <Button title="Ver projeção dos próximos meses" secondary onPress={() => router.push('/projection')} />
-    <View style={styles.between}><Txt style={styles.section}>Pagamentos pendentes</Txt><Txt muted>{pending.length} itens</Txt></View>
-    {pending.length ? pending.map(i => <CommitmentRow key={i.id} item={i} compact />) : <Card><Txt>{active.length ? 'Tudo pago neste mês!' : 'Nenhum compromisso previsto neste mês.'}</Txt></Card>}
-    <Button title="Adicionar compromisso" onPress={() => router.push('/new')} />
+    <Button title="+ Registrar movimento" onPress={() => router.push('/movement')} />
+    <View style={[styles.between, { flexWrap: 'wrap' }]}>
+      <Txt style={styles.section}>Próximas contas</Txt>
+      <TextAction onPress={() => router.push('/movements')}>Ver todas</TextAction>
+    </View>
+    <View>
+      {upcoming.slice(0, 3).map(row => <MovementRow key={`${row.source}:${row.id}`} row={row} upcoming />)}
+      {!upcoming.length && <Txt muted>Nenhuma conta pendente neste mês.</Txt>}
+    </View>
+    <TextAction onPress={() => router.push('/commitments')}>Gerenciar compromissos e parcelas</TextAction>
+    <TextAction onPress={() => router.push('/invoices')}>Faturas por cartão</TextAction>
+    <Txt muted style={{ fontSize: 12 }}>A sobra é uma previsão do mês, não o saldo da sua conta bancária.</Txt>
   </Page>;
 }

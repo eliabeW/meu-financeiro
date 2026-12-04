@@ -27,6 +27,9 @@ function Navigation() {
       <Stack.Screen name="commitment/[id]" options={{ title: 'Detalhes do compromisso' }} />
       <Stack.Screen name="new" options={{ title: 'Novo compromisso', presentation: 'modal' }} />
       <Stack.Screen name="edit/[id]" options={{ title: 'Editar compromisso', presentation: 'modal' }} />
+      <Stack.Screen name="movement" options={{ title: 'Movimento', presentation: 'modal' }} />
+      <Stack.Screen name="commitments" options={{ title: 'Compromissos' }} />
+      <Stack.Screen name="invoices" options={{ title: 'Faturas' }} />
       <Stack.Screen name="projection" options={{ title: 'Projeção mensal' }} />
     </Stack>
     {restoring && <View style={{ position: 'absolute', inset: 0, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', gap: 16 }}><ActivityIndicator color={colors.accent} /><Txt>Restaurando seus dados…</Txt></View>}

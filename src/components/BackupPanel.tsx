@@ -40,7 +40,7 @@ export function BackupPanel() {
       if (old) setPending(old); else setMessage('Ainda não existe uma cópia anterior à restauração neste dispositivo.');
     })} />
     {pending && <>
-      <Txt style={{ fontWeight: '700' }}>Restaurar {pending.items.length} compromisso(s)?</Txt>
+      <Txt style={{ fontWeight: '700' }}>Restaurar {pending.items.length} compromisso(s), {pending.entries.length} movimento(s), {pending.budgets.length} limite(s) e {pending.goals.length} meta(s)?</Txt>
       <Txt>Esta operação substitui os registros atuais pelos dados selecionados. Uma cópia dos registros atuais será guardada para recuperação.</Txt>
       <Button title="Confirmar restauração" disabled={busy} onPress={() => run(async () => { await restore(pending); setPending(null); setMessage('Dados restaurados com sucesso.'); })} />
       <Button title="Cancelar restauração" secondary disabled={busy} onPress={() => setPending(null)} />

@@ -17,7 +17,7 @@ export type Payment = { amountCents: number; paidAt: string | null };
 
 // Compromisso financeiro com cronograma, alterações de valor por mês e pagamentos independentes.
 export type Commitment = {
-  id: string; description: string; account: string;
+  id: string; description: string; account: string; category?: string;
   kind: 'installment' | 'recurring' | 'monthly';
   startMonth: Month; totalInstallments: number; paidBeforeStart: number;
   rates: Record<Month, Rate>; payments: Record<Month, Payment>;
@@ -173,6 +173,7 @@ export function validItems(value: unknown): value is Commitment[] {
   return value.every(i => {
     if (!isRecord(i) || typeof i.id !== 'string' || !i.id || ids.has(i.id)
       || typeof i.description !== 'string' || !i.description.trim() || typeof i.account !== 'string' || !i.account.trim()
+      || (i.category !== undefined && (typeof i.category !== 'string' || !i.category.trim() || i.category.length > 200))
       || !['installment', 'recurring', 'monthly'].includes(String(i.kind)) || !validMonth(i.startMonth)
       || !Number.isSafeInteger(i.paidBeforeStart) || !Number.isSafeInteger(i.totalInstallments)
       || Number(i.paidBeforeStart) < 0 || Number(i.totalInstallments) < 0

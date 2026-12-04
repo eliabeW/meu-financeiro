@@ -1,6 +1,9 @@
 node_modules/
 .expo/
 dist/
+dist-apk/
+android/
+ios/
 android-bundle-check/
 *.db
 *.db-shm

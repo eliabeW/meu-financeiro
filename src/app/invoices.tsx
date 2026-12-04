@@ -4,10 +4,10 @@
  */
 
 import { View } from 'react-native';
-import { useFinance } from '../../core/store';
-import { isScheduled, totals } from '../../core/model';
-import { Card, CommitmentRow, Heading, MonthPicker, Page, Txt, styles, useMoney } from '../../components/ui';
-import { BankIcon } from '../../components/BankIcon';
+import { useFinance } from '../core/store';
+import { isScheduled, totals } from '../core/model';
+import { Card, CommitmentRow, Heading, MonthPicker, Page, Txt, styles, useMoney } from '../components/ui';
+import { BankIcon } from '../components/BankIcon';
 
 // Separa os cartões dos meios Boleto/Débito e calcula os totais por conta no mês selecionado.
 export default function Invoices() {
@@ -15,7 +15,7 @@ export default function Invoices() {
   const formatMoney = useMoney();
   // Deduplica as contas e exclui os dois meios que não representam cartões nesta base.
   const cards = Array.from(new Set(items.map(i => i.account).filter(a => !['Boleto', 'Débito'].includes(a))));
-  return <Page><View style={{ marginTop: 24 }}><Heading title="Faturas" subtitle="Compromissos agrupados por cartão" /></View><MonthPicker />
+  return <Page><Heading title="Faturas" subtitle="Compromissos agrupados por cartão" /><MonthPicker />
     <Txt muted>Somente valores cadastrados no app. Estes totais não substituem a fatura do banco.</Txt>
     {cards.map(account => {
       // Dentro de cada cartão, soma somente os compromissos previstos na competência selecionada.

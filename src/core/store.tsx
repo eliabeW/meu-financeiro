@@ -8,6 +8,7 @@ import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import seed from '../storage/seed.json';
 import { type Commitment, type LegacyCommitment, removeItem, togglePayment } from './model';
+import { type Budget, type EntrySeries, type Goal } from './ledger';
 import { backupText, cleanName, fromSeed, parseSnapshot, type Snapshot, type ThemeMode } from './snapshot';
 import { loadDatabase, loadRecovery, saveDatabase, storageLabel } from '../storage/database';
 import { palettes } from '../theme/theme';
@@ -72,7 +73,7 @@ function useStoreValue() {
   // Bloqueia edições antes da carga ou durante restauração; aplica uma transformação ao estado atual.
   function change(transform: (previous: Snapshot) => Snapshot) {
     if (!writable.current || locked.current) return;
-    const next = transform(current.current);
+    const next = parseSnapshot(transform(current.current));
     current.current = next; setSnapshot(next); enqueue(next);
   }
 
@@ -111,7 +112,13 @@ function useStoreValue() {
     add: (item: Commitment) => change(prev => ({ ...prev, items: [...prev.items, item] })),
     update: (item: Commitment) => change(prev => ({ ...prev, items: prev.items.map(i => i.id === item.id ? item : i) })),
     remove: (id: string) => change(prev => ({ ...prev, items: removeItem(prev.items, id) })),
-    clearItems: () => change(prev => ({ ...prev, items: [] })),
+    saveEntry: (entry: EntrySeries) => change(prev => ({ ...prev, entries: prev.entries.some(i => i.id === entry.id) ? prev.entries.map(i => i.id === entry.id ? entry : i) : [...prev.entries, entry] })),
+    removeEntry: (id: string, month: string) => change(prev => ({ ...prev, entries: prev.entries.flatMap(entry => entry.id !== id ? [entry] : entry.repeat ? [{ ...entry, excluded: [...new Set([...entry.excluded, month])] }] : []) })),
+    saveBudget: (budget: Budget) => change(prev => ({ ...prev, budgets: [...prev.budgets.filter(b => b.month !== budget.month || b.category !== budget.category), budget] })),
+    removeBudget: (month: string, category: string) => change(prev => ({ ...prev, budgets: prev.budgets.filter(b => b.month !== month || b.category !== category) })),
+    saveGoal: (goal: Goal) => change(prev => ({ ...prev, goals: prev.goals.some(g => g.id === goal.id) ? prev.goals.map(g => g.id === goal.id ? goal : g) : [...prev.goals, goal] })),
+    removeGoal: (id: string) => change(prev => ({ ...prev, goals: prev.goals.filter(g => g.id !== id) })),
+    clearItems: () => change(prev => ({ ...prev, items: [], entries: [], budgets: [], goals: [] })),
     retrySave: () => { if (writable.current) enqueue(current.current); },
     exportBackup: async () => { await flush(); return backupText(current.current); },
     restore,

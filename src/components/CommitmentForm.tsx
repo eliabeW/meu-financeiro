@@ -8,7 +8,9 @@ import { Pressable, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useFinance } from '../core/store';
 import { type Commitment, kindLabel, monthLabel, rateFor, validItems } from '../core/model';
+import { expenseCategories } from '../core/ledger';
 import { Button, Card, Page, Txt, styles } from './ui';
+import { CategoryPicker } from './ledger-ui';
 
 // Inicializa os campos para cadastro ou edição e envia apenas compromissos válidos ao estado.
 export function CommitmentForm({ item }: { item?: Commitment }) {
@@ -19,6 +21,7 @@ export function CommitmentForm({ item }: { item?: Commitment }) {
   // Campos locais só entram no estado compartilhado depois de salvar e validar.
   const [description, setDescription] = useState(item?.description ?? '');
   const [account, setAccount] = useState(item?.account ?? '');
+  const [category, setCategory] = useState(item?.category ?? 'Outros');
   const [amount, setAmount] = useState(rate?.amountKnown ? (rate.amountCents / 100).toFixed(2).replace('.', ',') : '');
   const [due, setDue] = useState(rate?.dueDay?.toString() ?? '');
   const [kind, setKind] = useState<Commitment['kind']>(item?.kind ?? 'installment');
@@ -52,10 +55,10 @@ export function CommitmentForm({ item }: { item?: Commitment }) {
     const nextRate = { amountCents: cents, amountKnown, dueDay: due ? Number(due) : null };
     // Na edição, adiciona a vigência escolhida sem apagar alterações futuras nem pagamentos.
     const next: Commitment = item ? {
-      ...item, description: description.trim(), account: account.trim(), rates: { ...item.rates, [effectiveMonth]: nextRate },
+      ...item, description: description.trim(), account: account.trim(), category, rates: { ...item.rates, [effectiveMonth]: nextRate },
     } : {
       id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, description: description.trim(), account: account.trim(),
-      kind, startMonth: effectiveMonth, totalInstallments: kind === 'installment' ? t : 0,
+      kind, category, startMonth: effectiveMonth, totalInstallments: kind === 'installment' ? t : 0,
       paidBeforeStart: kind === 'installment' ? p : 0, rates: { [effectiveMonth]: nextRate }, payments: {},
     };
     // A validação de domínio também confere os limites do cronograma antes de aceitar o cadastro.
@@ -69,6 +72,7 @@ export function CommitmentForm({ item }: { item?: Commitment }) {
     <Txt muted>{item ? 'Alterações de valor e vencimento valem a partir de' : 'Primeiro mês de acompanhamento:'} {monthLabel(effectiveMonth)}.</Txt>
     {input('Descrição', description, setDescription)}
     {input('Cartão ou meio de pagamento', account, setAccount)}
+    <CategoryPicker value={category} options={expenseCategories} onChange={setCategory} />
     {input('Valor mensal / parcela (R$) — ex.: 110,72', amount, setAmount, true)}
     <Txt muted>Valor vazio significa “a informar”. Pagamentos já registrados preservam o valor confirmado. Alterações posteriores já cadastradas continuam válidas.</Txt>
     {input('Dia de vencimento (opcional)', due, setDue, true)}

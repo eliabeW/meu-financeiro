@@ -2,7 +2,7 @@
   "expo": {
     "name": "Meu Financeiro",
     "slug": "meu-financeiro",
-    "version": "0.5.1",
+    "version": "0.6.0",
     "runtimeVersion": { "policy": "fingerprint" },
     "updates": {
       "url": "https://u.expo.dev/b580dae1-2689-4175-b9f0-2de3ae26ca15",
@@ -22,7 +22,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "br.com.eliabe.meufinanceiro",
-      "versionCode": 6
+      "versionCode": 7
     },
     "web": {
       "favicon": "./assets/meu-financeiro-icon.png"

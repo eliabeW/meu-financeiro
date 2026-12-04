@@ -67,7 +67,8 @@ export class FinanceRepository {
       return { id: i.id, description: i.description, account: i.account, kind: i.kind, startMonth: i.start_month,
         totalInstallments: i.total_installments, paidBeforeStart: i.paid_before_start, rates: r, payments: p };
     });
-    return { ...JSON.parse(meta.value), items: mapped };
+    const { categories, ...state } = JSON.parse(meta.value) as Record<string, unknown> & { categories?: Record<string, string> };
+    return { ...state, items: mapped.map(item => categories?.[item.id] ? { ...item, category: categories[item.id] } : item) };
   }
   // Substitui o estado integralmente em uma transação, incluindo a recuperação quando fornecida.
   async write(snapshot: Snapshot, recovery?: Snapshot) {
@@ -81,8 +82,12 @@ export class FinanceRepository {
         for (const [month, rate] of Object.entries(item.rates)) await tx.runAsync('INSERT INTO rates(commitment_id,month,amount_cents,amount_known,due_day) VALUES (?,?,?,?,?)', item.id, month, rate.amountCents, Number(rate.amountKnown), rate.dueDay);
         for (const [month, payment] of Object.entries(item.payments)) await tx.runAsync('INSERT INTO payments(commitment_id,month,amount_cents,paid_at) VALUES (?,?,?,?)', item.id, month, payment.amountCents, payment.paidAt);
       }
-      // Preferências e versão ficam em metadata; os compromissos permanecem nas tabelas relacionais.
-      const meta = { version: snapshot.version, month: snapshot.month, mode: snapshot.mode, name: snapshot.name, onboarded: snapshot.onboarded, hidden: snapshot.hidden };
+      // Preferências, versão, movimentos, metas, limites e categorias ficam em metadata; os compromissos permanecem nas tabelas relacionais.
+      const meta = {
+        version: snapshot.version, month: snapshot.month, mode: snapshot.mode, name: snapshot.name, onboarded: snapshot.onboarded, hidden: snapshot.hidden,
+        entries: snapshot.entries, budgets: snapshot.budgets, goals: snapshot.goals,
+        categories: Object.fromEntries(snapshot.items.filter(i => i.category).map(i => [i.id, i.category])),
+      };
       await tx.runAsync('INSERT OR REPLACE INTO metadata(key,value) VALUES (?,?)', 'state', JSON.stringify(meta));
     });
   }
